@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Influencer Studio — Gemini Production Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">✦</div>
+        <div>
+          <div class="brand-title">Influencer Studio</div>
+          <div class="brand-sub">Gemini Production Hub</div>
+        </div>
+      </div>
+
+      <div class="persona-mini" id="sidebarPersonaCard">
+        <div class="persona-avatar" id="sidebarAvatar">IA</div>
+        <div class="persona-meta">
+          <div class="persona-name" id="sidebarPersonaName">Nova Persona IA</div>
+          <div class="persona-handle" id="sidebarPersonaHandle">@suapersona.ia</div>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-tab="pipeline">
+          <span class="nav-icon">🎬</span>
+          <span>Linha de Produção</span>
+          <span class="badge" id="navCountAll">0</span>
+        </button>
+        <button class="nav-item" data-tab="factory">
+          <span class="nav-icon">⚡</span>
+          <span>Fábrica de Pautas</span>
+        </button>
+        <button class="nav-item" data-tab="persona">
+          <span class="nav-icon">🧬</span>
+          <span>Bíblia da Personagem</span>
+          <span class="badge badge-soft" id="navRefCount">0 refs</span>
+        </button>
+        <button class="nav-item" data-tab="routine">
+          <span class="nav-icon">✅</span>
+          <span>Rotina & Multiplataforma</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="api-pill" id="apiStatusPill">
+          <span class="dot"></span>
+          <span id="apiStatusText">API não configurada</span>
+        </div>
+        <button class="btn btn-secondary btn-full" id="openSettingsBtn">⚙ Configurar Gemini API</button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-area">
+      <!-- TAB: PIPELINE -->
+      <section class="tab-panel active" id="tab-pipeline">
+        <header class="page-header">
+          <div>
+            <h1>Linha de Produção</h1>
+            <p class="subtitle">Fluxo unificado: Pauta → Imagem Consistente → Vídeo Animado com Fala → Publicação</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-secondary" id="newManualPostBtn">+ Nova Pauta Manual</button>
+            <button class="btn btn-primary" id="goToFactoryBtn">⚡ Gerar Lote Semanal</button>
+          </div>
+        </header>
+
+        <div class="stats-row">
+          <div class="stat-card">
+            <span class="stat-label">Pautas</span>
+            <strong class="stat-value" id="statPauta">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Com Imagem</span>
+            <strong class="stat-value" id="statImagem">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Com Vídeo</span>
+            <strong class="stat-value" id="statVideo">0</strong>
+          </div>
+          <div class="stat-card accent">
+            <span class="stat-label">Prontos p/ Postar</span>
+            <strong class="stat-value" id="statPronto">0</strong>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <button class="chip active" data-filter="all">Todos</button>
+          <button class="chip" data-filter="pauta">📝 Pauta</button>
+          <button class="chip" data-filter="imagem">🖼️ Com Imagem</button>
+          <button class="chip" data-filter="video">🎥 Com Vídeo</button>
+          <button class="chip" data-filter="pronto">🚀 Prontos</button>
+        </div>
+
+        <div class="posts-grid" id="postsGrid">
+          <!-- Cards rendered via JS -->
+        </div>
+      </section>
+
+      <!-- TAB: CONTENT FACTORY -->
+      <section class="tab-panel" id="tab-factory">
+        <header class="page-header">
+          <div>
+            <h1>Fábrica de Pautas em Lote</h1>
+            <p class="subtitle">Gere a grade da semana inteira já com prompts fotográficos, roteiro de fala e legendas para IG/TikTok/Shorts</p>
+          </div>
+        </header>
+
+        <div class="card form-card">
+          <div class="form-grid">
+            <div class="field full">
+              <label for="batchCampaign">Tema / Campanha / Contexto da Semana</label>
+              <textarea id="batchCampaign" rows="3" placeholder="Ex: Semana de rotina produtiva em casa e cafeteria, looks casuais elegantes, dicas rápidas de autocuidado e 2 Reels falando direto para a câmera respondendo dúvidas de seguidores."></textarea>
+            </div>
+
+            <div class="field">
+              <label for="batchCount">Quantidade de Posts no Lote</label>
+              <select id="batchCount">
+                <option value="3">3 posts (Teste rápido)</option>
+                <option value="5" selected>5 posts (Semana padrão)</option>
+                <option value="7">7 posts (1 por dia)</option>
+                <option value="10">10 posts (Alta frequência)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Fala nos Vídeos</label>
+              <label class="toggle-box">
+                <input type="checkbox" id="batchSpeaking" checked />
+                <span>Incluir roteiro de fala curta em PT-BR (6s–12s) para Reels/TikTok falados</span>
+              </label>
+            </div>
+
+            <div class="field full">
+              <label>Formatos desejados no lote</label>
+              <div class="checkbox-row">
+                <label class="check-pill"><input type="checkbox" class="batchFormat" value="Reels com Fala" checked /> Reels com Fala (9:16)</label>
+                <label class="check-pill"><input type="checkbox" class="batchFormat" value="Reels Lifestyle" checked /> Reels Lifestyle (9:16)</label>
+                <label class="check-pill"><input type="checkbox" class="batchFormat" value="Foto Feed 4:5" checked /> Foto Feed (4:5)</label>
+                <label class="check-pill"><input type="checkbox" class="batchFormat" value="Carrossel" /> Carrossel (4:5)</label>
+                <label class="check-pill"><input type="checkbox" class="batchFormat" value="Stories" /> Stories (9:16)</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <div class="hint">Usa <code>gemini-4-hydrogen</code> com a Bíblia da Personagem injetada automaticamente.</div>
+            <button class="btn btn-primary btn-lg" id="generateBatchBtn">⚡ Gerar Lote de Pautas</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: CHARACTER BIBLE -->
+      <section class="tab-panel" id="tab-persona">
+        <header class="page-header">
+          <div>
+            <h1>Bíblia da Personagem</h1>
+            <p class="subtitle">Defina o DNA visual, personalidade e fotos de referência enviadas automaticamente em cada geração</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-primary" id="savePersonaBtn">💾 Salvar Bíblia</button>
+          </div>
+        </header>
+
+        <div class="two-col">
+          <div class="card form-card">
+            <h3>Identidade & Estilo</h3>
+            <div class="form-grid">
+              <div class="field">
+                <label for="pName">Nome da Personagem</label>
+                <input type="text" id="pName" placeholder="Ex: Luna Silva" />
+              </div>
+              <div class="field">
+                <label for="pHandle">@Handle</label>
+                <input type="text" id="pHandle" placeholder="@lunasilva.ia" />
+              </div>
+              <div class="field full">
+                <label for="pNiche">Nicho Principal</label>
+                <input type="text" id="pNiche" placeholder="Ex: Lifestyle, moda urbana, viagens e rotina" />
+              </div>
+              <div class="field full">
+                <label for="pBio">Personalidade, Tom de Voz & História</label>
+                <textarea id="pBio" rows="3" placeholder="Como ela pensa, fala, reage e se conecta com a audiência..."></textarea>
+              </div>
+              <div class="field full">
+                <label for="pAppearance">Descrição Física Fixa (Rosto, Cabelo, Traços)</label>
+                <textarea id="pAppearance" rows="3" placeholder="Idade aparente, cor dos olhos, cabelo, marcas características, biotipo..."></textarea>
+              </div>
+              <div class="field full">
+                <label for="pVisualStyle">Guia Fotográfico Padrão (Qualidade & Realismo)</label>
+                <textarea id="pVisualStyle" rows="3" placeholder="Lente 35mm, luz natural, textura realista de pele, estética editorial..."></textarea>
+              </div>
+              <div class="field full">
+                <label for="pVoiceStyle">Estilo de Voz & Fala (para vídeos falados)</label>
+                <textarea id="pVoiceStyle" rows="2" placeholder="Ex: Voz jovem, natural, ritmo dinâmico de Reels, português do Brasil espontâneo..."></textarea>
+              </div>
+              <div class="field full">
+                <label for="pPillars">Pilares de Conteúdo (separados por vírgula)</label>
+                <input type="text" id="pPillars" placeholder="Rotina, Moda, Dicas, Bastidores" />
+              </div>
+              <div class="field full">
+                <label for="pAvoid">O que SEMPRE evitar</label>
+                <input type="text" id="pAvoid" placeholder="Pele artificial, texto borrado, mãos estranhas..." />
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Fotos de Referência (Consistência Facial)</h3>
+            <p class="muted">Envie de <strong>3 a 6 fotos oficiais</strong> da personagem (frente, 3/4, sorrindo, corpo inteiro). O estúdio envia essas fotos automaticamente ao <code>gemini-nano-banana-2.1</code> / <code>gemini-3-pro-image</code> para travar a identidade.</p>
+
+            <label class="dropzone" id="refDropzone">
+              <input type="file" id="refFileInput" accept="image/*" multiple hidden />
+              <div class="dropzone-icon">📸</div>
+              <div><strong>Clique ou arraste fotos da personagem</strong></div>
+              <div class="muted small">PNG, JPG ou WebP — salvas localmente em <code>media/refs/</code></div>
+            </label>
+
+            <div class="refs-grid" id="refsGrid">
+              <!-- Reference thumbnails -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: ROUTINE & MULTIPLATFORM -->
+      <section class="tab-panel" id="tab-routine">
+        <header class="page-header">
+          <div>
+            <h1>Rotina da Equipe & Multiplataforma</h1>
+            <p class="subtitle">Checklist diário seguro (sem risco de bloqueio por robô) e guia de distribuição cruzada</p>
+          </div>
+        </header>
+
+        <div class="two-col">
+          <div class="card">
+            <h3>✅ Checklist Diário de Engajamento Humano</h3>
+            <p class="muted">Interações manuais curtas e autênticas aumentam o alcance sem risco de <em>shadowban</em> no Instagram.</p>
+            <div class="checklist" id="dailyChecklist">
+              <label class="check-item"><input type="checkbox" data-check="c1" /> Responder comentários dos últimos 2 posts (primeira hora é ouro)</label>
+              <label class="check-item"><input type="checkbox" data-check="c2" /> Responder DMs estratégicas e perguntas nos Stories</label>
+              <label class="check-item"><input type="checkbox" data-check="c3" /> Comentar com valor (humano) em 5–10 perfis do mesmo nicho</label>
+              <label class="check-item"><input type="checkbox" data-check="c4" /> Postar 2–3 Stories rápidos (enquete / bastidor / repost do Reel)</label>
+              <label class="check-item"><input type="checkbox" data-check="c5" /> Republicar o Reel do dia no TikTok e YouTube Shorts sem marca d'água</label>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>🌐 Fluxo Multiplataforma (1 Vídeo → 3 Redes)</h3>
+            <div class="platform-list">
+              <div class="platform-item">
+                <strong>Instagram Reels / Feed</strong>
+                <p class="muted">Use a legenda completa + CTA para comentário. Fotos 4:5 no Feed e vídeos 9:16 nos Reels.</p>
+              </div>
+              <div class="platform-item">
+                <strong>TikTok</strong>
+                <p class="muted">Suba o mesmo `.mp4` limpo da pasta <code>media/videos/</code> com a legenda curta + gancho visual nos 2 primeiros segundos.</p>
+              </div>
+              <div class="platform-item">
+                <strong>YouTube Shorts</strong>
+                <p class="muted">Use o título da pauta + legenda curta + 3 hashtags principais para alcance de busca.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- POST STUDIO MODAL (IMAGE & VIDEO GENERATION) -->
+  <div class="modal-backdrop hidden" id="postModalBackdrop">
+    <div class="modal modal-xl">
+      <div class="modal-header">
+        <div>
+          <span class="status-badge" id="modalStatusBadge">Pauta</span>
+          <h2 id="modalPostTitle">Estúdio do Post</h2>
+        </div>
+        <div class="modal-header-actions">
+          <select id="modalStatusSelect" class="compact-select">
+            <option value="pauta">📝 Pauta</option>
+            <option value="imagem">🖼️ Com Imagem</option>
+            <option value="video">🎥 Com Vídeo</option>
+            <option value="pronto">🚀 Pronto p/ Postar</option>
+          </select>
+          <button class="btn btn-danger btn-sm" id="deletePostBtn">Excluir</button>
+          <button class="icon-btn" id="closePostModalBtn">✕</button>
+        </div>
+      </div>
+
+      <div class="modal-body studio-grid">
+        <!-- LEFT COLUMN: PROMPTS & CAPTIONS -->
+        <div class="studio-col">
+          <div class="field">
+            <label for="mTitle">Título da Pauta</label>
+            <input type="text" id="mTitle" />
+          </div>
+
+          <div class="form-row-2">
+            <div class="field">
+              <label for="mFormat">Formato</label>
+              <select id="mFormat">
+                <option value="Reels com Fala">Reels com Fala</option>
+                <option value="Reels Lifestyle">Reels Lifestyle</option>
+                <option value="Foto Feed 4:5">Foto Feed 4:5</option>
+                <option value="Carrossel">Carrossel</option>
+                <option value="Stories">Stories</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="mAspect">Proporção da Imagem</label>
+              <select id="mAspect">
+                <option value="9:16">9:16 (Reels / Stories / TikTok)</option>
+                <option value="4:5">4:5 (Feed Instagram)</option>
+                <option value="1:1">1:1 (Quadrado)</option>
+                <option value="16:9">16:9 (Horizontal)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="mHook">Gancho (Primeiros 2s)</label>
+            <input type="text" id="mHook" />
+          </div>
+
+          <div class="field">
+            <label for="mImagePrompt">Prompt da Imagem (EN — enviado com as fotos de referência)</label>
+            <textarea id="mImagePrompt" rows="4"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="mVideoPrompt">Prompt do Vídeo / Movimento de Câmera (EN)</label>
+            <textarea id="mVideoPrompt" rows="3"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="mSpoken">Roteiro de Fala (PT-BR — opcional, gera áudio/fala nativa no vídeo)</label>
+            <textarea id="mSpoken" rows="2" placeholder="Deixe vazio para vídeo apenas visual/lifestyle"></textarea>
+          </div>
+
+          <div class="field">
+            <div class="label-row">
+              <label for="mIgCaption">Legenda Instagram</label>
+              <button class="btn-link" id="copyIgBtn">📋 Copiar IG + Hashtags</button>
+            </div>
+            <textarea id="mIgCaption" rows="3"></textarea>
+          </div>
+
+          <div class="field">
+            <div class="label-row">
+              <label for="mShortCaption">Legenda Curta (TikTok / Shorts)</label>
+              <button class="btn-link" id="copyShortBtn">📋 Copiar Curta</button>
+            </div>
+            <textarea id="mShortCaption" rows="2"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="mHashtags">Hashtags</label>
+            <input type="text" id="mHashtags" />
+          </div>
+
+          <button class="btn btn-secondary btn-full" id="savePostEditsBtn">💾 Salvar Alterações do Post</button>
+        </div>
+
+        <!-- RIGHT COLUMN: VISUAL GENERATION (IMAGE -> VIDEO) -->
+        <div class="studio-col">
+          <!-- STEP 1: IMAGE GENERATION -->
+          <div class="studio-box">
+            <div class="studio-box-header">
+              <h3>1. Estúdio de Imagens (Consistência)</h3>
+              <span class="muted small" id="modalRefNotice">0 fotos de ref. ativas</span>
+            </div>
+
+            <div class="controls-inline">
+              <select id="imgModelSelect">
+                <option value="gemini-nano-banana-2.1">Nano Banana 2.1 (Rápido / Padrão)</option>
+                <option value="gemini-3-pro-image">Nano Banana Pro (Máxima Qualidade)</option>
+              </select>
+              <select id="imgSizeSelect">
+                <option value="1k">1K</option>
+                <option value="2k">2K</option>
+              </select>
+              <button class="btn btn-primary" id="generateImageBtn">🎨 Gerar Imagem</button>
+            </div>
+
+            <div class="media-gallery" id="modalImagesGallery">
+              <!-- Generated images -->
+            </div>
+          </div>
+
+          <!-- STEP 2: VIDEO GENERATION -->
+          <div class="studio-box">
+            <div class="studio-box-header">
+              <h3>2. Animar p/ Vídeo (Omni 1.2 Flash)</h3>
+              <span class="muted small">Usa a imagem aprovada como 1º frame</span>
+            </div>
+
+            <div class="controls-inline">
+              <select id="vidRatioSelect">
+                <option value="9:16">9:16 (Reels/TikTok)</option>
+                <option value="16:9">16:9 (YouTube)</option>
+              </select>
+              <select id="vidDurationSelect">
+                <option value="6s">6 segundos</option>
+                <option value="10s" selected>10 segundos</option>
+                <option value="15s">15 segundos</option>
+              </select>
+              <select id="vidResSelect">
+                <option value="720p" selected>720p</option>
+                <option value="1080p">1080p</option>
+              </select>
+              <button class="btn btn-accent" id="generateVideoBtn">🎥 Gerar Vídeo</button>
+            </div>
+
+            <div class="videos-list" id="modalVideosList">
+              <!-- Generated videos -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div class="modal-backdrop hidden" id="settingsModalBackdrop">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2>Configurar Gemini API</h2>
+        <button class="icon-btn" id="closeSettingsBtn">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="cfgApiKey">GEMINI_API_KEY (Google AI Studio)</label>
+          <input type="password" id="cfgApiKey" placeholder="Cole sua chave AIza..." />
+          <div class="hint">Salva apenas localmente em <code>data/config.json</code>. Obtenha em <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a>.</div>
+        </div>
+
+        <div class="field">
+          <label for="cfgImageModel">Modelo de Imagem Padrão</label>
+          <select id="cfgImageModel">
+            <option value="gemini-nano-banana-2.1">gemini-nano-banana-2.1 (Nano Banana 2.1)</option>
+            <option value="gemini-3-pro-image">gemini-3-pro-image (Nano Banana Pro)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="cfgVideoModel">Modelo de Vídeo Padrão</label>
+          <select id="cfgVideoModel">
+            <option value="gemini-omni-1.2-flash">gemini-omni-1.2-flash (Omni 1.2 Flash)</option>
+          </select>
+        </div>
+
+        <div class="modal-footer-actions">
+          <button class="btn btn-secondary" id="testApiBtn">🔌 Testar Conexão</button>
+          <button class="btn btn-primary" id="saveSettingsBtn">Salvar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

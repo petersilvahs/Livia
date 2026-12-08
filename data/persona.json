@@ -1,0 +1,23 @@
+﻿{
+  "bio": "Criadora digital focada em rotina estetica, dicas praticas e lifestyle autentico.",
+  "name": "Nova Persona IA",
+  "handle": "@suapersona.ia",
+  "avoidRules": "Evitar texto borrado no fundo, maos deformadas, pele excessivamente lisa/artificial ou cenarios genericos.",
+  "pillars": [
+    "Rotina & Lifestyle",
+    "Looks & Estilo",
+    "Bastidores & Dicas",
+    "Tendencias & Opiniao"
+  ],
+  "referenceImages": [],
+  "voiceStyle": "Voz feminina jovem, natural, calorosa, ritmo dinamico de Reels, portugues do Brasil espontaneo.",
+  "niche": "Lifestyle, moda, rotina e tecnologia",
+  "visualStyle": "Fotografia editorial espontanea, luz natural dourada, lente 35mm f/1.8, profundidade de campo suave, textura realista de camera profissional, sem aspecto plastificado.",
+  "appearance": "Mulher jovem de 24 anos, aparencia natural e fotogenica, pele realista com textura natural, expressao carismatica.",
+  "platforms": [
+    "Instagram Reels",
+    "Instagram Feed",
+    "TikTok",
+    "YouTube Shorts"
+  ]
+}

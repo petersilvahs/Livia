@@ -1,0 +1,10 @@
+# Local secrets and generated runtime data
+data/config.json
+data/posts.json
+media/images/*
+media/videos/*
+media/refs/*
+!media/images/.gitkeep
+!media/videos/.gitkeep
+!media/refs/.gitkeep
+.env
