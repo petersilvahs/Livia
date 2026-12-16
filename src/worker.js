@@ -255,8 +255,8 @@ async function handleApi(request, url, env) {
     const fileName = `${refId}${ext}`;
     const bytes = Buffer.from(b64, "base64");
 
-    await env.STUDIO_MEDIA.put(`refs/${fileName}`, bytes, {
-      httpMetadata: { contentType: mime },
+    await env.STUDIO_KV.put(`media:refs/${fileName}`, bytes, {
+      metadata: { contentType: mime },
     });
 
     const persona = await readKvJson(env, KV_KEYS.persona, getDefaultPersona);
@@ -284,7 +284,7 @@ async function handleApi(request, url, env) {
     for (const r of persona.referenceImages || []) {
       if (r.id === refId) {
         if (r.fileName) {
-          await env.STUDIO_MEDIA.delete(`refs/${r.fileName}`);
+          await env.STUDIO_KV.delete(`media:refs/${r.fileName}`);
         }
       } else {
         kept.push(r);
@@ -498,14 +498,13 @@ Retorne um JSON valido seguindo exatamente o schema fornecido.`;
     const inputParts = [];
     const refs = Array.isArray(persona.referenceImages) ? persona.referenceImages.slice(0, 6) : [];
     for (const ref of refs) {
-      const obj = await env.STUDIO_MEDIA.get(`refs/${ref.fileName}`);
-      if (obj) {
-        const arrBuf = await obj.arrayBuffer();
+      const arrBuf = await env.STUDIO_KV.get(`media:refs/${ref.fileName}`, { type: "arrayBuffer" });
+      if (arrBuf) {
         const b64 = Buffer.from(arrBuf).toString("base64");
         inputParts.push({
           type: "image",
           data: b64,
-          mime_type: ref.mimeType || obj.httpMetadata?.contentType || "image/jpeg",
+          mime_type: ref.mimeType || "image/jpeg",
         });
       }
     }
@@ -549,8 +548,8 @@ Retorne um JSON valido seguindo exatamente o schema fornecido.`;
     const fileName = `${imgId}${ext}`;
     const bytes = Buffer.from(imgPart.data, "base64");
 
-    await env.STUDIO_MEDIA.put(`images/${fileName}`, bytes, {
-      httpMetadata: { contentType: mime },
+    await env.STUDIO_KV.put(`media:images/${fileName}`, bytes, {
+      metadata: { contentType: mime },
     });
 
     const newImg = {
@@ -603,14 +602,13 @@ Retorne um JSON valido seguindo exatamente o schema fornecido.`;
     const firstFrame = postImgs.find((im) => im.id === imageId) || postImgs[0];
 
     if (firstFrame) {
-      const obj = await env.STUDIO_MEDIA.get(`images/${firstFrame.fileName}`);
-      if (obj) {
-        const arrBuf = await obj.arrayBuffer();
+      const arrBuf = await env.STUDIO_KV.get(`media:images/${firstFrame.fileName}`, { type: "arrayBuffer" });
+      if (arrBuf) {
         const b64 = Buffer.from(arrBuf).toString("base64");
         inputParts.push({
           type: "image",
           data: b64,
-          mime_type: firstFrame.mimeType || obj.httpMetadata?.contentType || "image/jpeg",
+          mime_type: firstFrame.mimeType || "image/jpeg",
         });
       }
     }
@@ -649,8 +647,8 @@ Retorne um JSON valido seguindo exatamente o schema fornecido.`;
     const fileName = `${vidId}.mp4`;
     const bytes = Buffer.from(vidPart.data, "base64");
 
-    await env.STUDIO_MEDIA.put(`videos/${fileName}`, bytes, {
-      httpMetadata: { contentType: "video/mp4" },
+    await env.STUDIO_KV.put(`media:videos/${fileName}`, bytes, {
+      metadata: { contentType: "video/mp4" },
     });
 
     const newVid = {
@@ -687,24 +685,20 @@ export default {
       const authError = await checkBasicAuth(request, env);
       if (authError) return authError;
 
-      // Stream media directly from R2 without buffering
+      // Stream media directly from Workers KV (free tier, no R2/credit card required)
       const mediaMatch = path.match(/^\/media\/(refs|images|videos)\/([^/]+)$/);
       if (request.method === "GET" && mediaMatch) {
         const folder = mediaMatch[1];
         const fileName = decodeURIComponent(mediaMatch[2]);
-        const key = `${folder}/${fileName}`;
-        const obj = await env.STUDIO_MEDIA.get(key);
-        if (!obj) {
+        const key = `media:${folder}/${fileName}`;
+        const { value, metadata } = await env.STUDIO_KV.getWithMetadata(key, { type: "stream" });
+        if (!value) {
           return jsonResponse({ error: "Arquivo nao encontrado" }, 404);
         }
         const headers = new Headers();
-        obj.writeHttpMetadata(headers);
-        if (!headers.get("Content-Type")) {
-          headers.set("Content-Type", guessContentType(fileName));
-        }
+        headers.set("Content-Type", metadata?.contentType || guessContentType(fileName));
         headers.set("Cache-Control", "public, max-age=31536000, immutable");
-        headers.set("ETag", obj.httpEtag);
-        return new Response(obj.body, { status: 200, headers });
+        return new Response(value, { status: 200, headers });
       }
 
       if (path.startsWith("/api/")) {
