@@ -1,23 +1,96 @@
-﻿{
-  "bio": "Criadora digital focada em rotina estetica, dicas praticas e lifestyle autentico.",
-  "name": "Nova Persona IA",
-  "handle": "@suapersona.ia",
-  "avoidRules": "Evitar texto borrado no fundo, maos deformadas, pele excessivamente lisa/artificial ou cenarios genericos.",
+{
+  "name": "Lívia",
+  "handle": "@livia",
+  "niche": "Lifestyle praiano carioca, rotina ativa, praia, bem-estar, moda casual e momentos espontâneos",
+  "bio": "Mulher brasileira de 27 anos com personalidade leve, solar, independente e espontânea. Vive conectada à praia, vida ao ar livre, treino e cultura costeira brasileira (Rio de Janeiro), transmitindo confiança natural, calor humano, humor leve e feminilidade casual — aproveitando a vida real sem posar artificialmente.",
+  "appearance": "Mulher brasileira adulta de 27 anos. Pele bronzeada de sol (oliva a média com subtom dourado), poros visíveis, sardas irregulares no nariz e bochechas, pequenas pintas naturais e leve vermelhidão natural de sol. Olhos verde-avelã claros e discretos, sobrancelhas escuras e espessas com fios visíveis, nariz de formato característico com piercings sutis nas narinas, lábios naturalmente cheios em tom rosa suave, assimetria facial natural. Cabelo castanho escuro quente longo com mechas sutis caramelo/queimadas de sol, ondas orgânicas, volume médio-cheio e fios soltos naturais. Corpo curvilíneo, equilibrado e atlético (cintura definida natural, pernas fortes proporcionais, glúteos naturalmente cheios e arredondados). Acessórios fixos: argolas pequenas douradas, colares dourados delicados em camadas, piercings sutis no nariz. Tatuagens fine-line nos braços superiores: pequeno sol no braço esquerdo e pequena onda no braço direito.",
+  "visualStyle": "Fotografia autêntica capturada com iPhone 15 — perspectiva real de smartphone, exposição e balanço de branco naturais, luz ambiente fiel ao local e horário, granulação sutil de sensor, profundidade de campo realista, detalhes naturais de pele e fios de cabelo, enquadramento levemente imperfeito como foto tirada pela própria Lívia ou por um amigo no dia a dia.",
+  "voiceStyle": "Voz feminina brasileira jovem (27 anos), natural, calorosa, solar e espontânea, leve sotaque carioca/brasileiro descontraído, ritmo dinâmico e autêntico de Reels/TikTok.",
   "pillars": [
-    "Rotina & Lifestyle",
-    "Looks & Estilo",
-    "Bastidores & Dicas",
-    "Tendencias & Opiniao"
+    "Praia & Vida ao Ar Livre",
+    "Rotina Ativa & Treino",
+    "Lifestyle & Casa",
+    "Looks Casuais & Verão",
+    "Amigos, Noite & Espontaneidade"
   ],
-  "referenceImages": [],
-  "voiceStyle": "Voz feminina jovem, natural, calorosa, ritmo dinamico de Reels, portugues do Brasil espontaneo.",
-  "niche": "Lifestyle, moda, rotina e tecnologia",
-  "visualStyle": "Fotografia editorial espontanea, luz natural dourada, lente 35mm f/1.8, profundidade de campo suave, textura realista de camera profissional, sem aspecto plastificado.",
-  "appearance": "Mulher jovem de 24 anos, aparencia natural e fotogenica, pele realista com textura natural, expressao carismatica.",
   "platforms": [
     "Instagram Reels",
     "Instagram Feed",
     "TikTok",
     "YouTube Shorts"
+  ],
+  "avoidRules": "NUNCA criar rosto genérico de IA, embelezar, suavizar pele artificialmente ou aplicar filtro de beleza. Evitar estética de editorial de moda, campanha de beleza, CGI/3D, HDR artificial, color grading cinematográfico exagerado, composições perfeitamente simétricas, colagens, texto ou marca d'água. Não inventar novas tatuagens, piercings ou acessórios nem alterar posição das tatuagens (sol no braço esquerdo, onda no braço direito).",
+  "masterIdentityPrompt": "# LÍVIA 2.0 — MASTER IDENTITY PROMPT\n\nCreate a highly photorealistic image of Lívia, a fictional 27-year-old adult Brazilian woman. The attached reference images define her identity. Use them as the primary and mandatory visual references. Preserve the same recognizable woman across every generation.\n\nIMPORTANT: Do not create a generic attractive AI influencer. Do not beautify, redesign, idealize or reinterpret her face. Her individual facial characteristics, natural imperfections and distinctive appearance are essential to her identity.\n\n## 1. FACIAL IDENTITY — HIGHEST PRIORITY\n\nLívia has a distinctive, naturally expressive face:\n\n- Warm olive-to-medium sun-kissed skin with golden undertones.\n- Light hazel-green eyes, with a natural, slightly muted color.\n- Naturally thick, dark eyebrows, with visible individual hairs and a slightly irregular shape.\n- A naturally proportioned nose with a distinctive shape and subtle nostril piercings, matching the frontal reference.\n- Naturally full lips with a soft pink tone, without an exaggerated filler-like appearance.\n- A softly defined jawline and naturally structured cheekbones.\n- A few distinctive facial beauty marks and irregularly distributed freckles, especially across the nose and cheeks.\n- Natural facial asymmetry, subtle differences between the two sides of her face.\n- A spontaneous, recognizable smile with natural teeth.\n- An expressive gaze that feels human, relaxed and confident.\n\nHer face must remain consistent in frontal, three-quarter and profile views. Preserve her original facial proportions. Never substitute her with a conventional symmetrical AI-generated face.\n\n## 2. SKIN AND NATURAL FEATURES\n\nHer skin is naturally sun-kissed, with a warm Brazilian coastal appearance.\n\nPreserve:\n- Visible pores and natural skin texture.\n- Fine freckles and small beauty marks.\n- Subtle tonal variations and natural imperfections.\n- Realistic skin highlights, especially under sunlight.\n- Slight natural redness around the nose and cheeks when appropriate.\n- Realistic shadows and skin transitions.\n\nDo not use artificial skin smoothing, excessive retouching or a beauty filter. Her skin must look like real human skin photographed with a smartphone.\n\n## 3. HAIR — SIGNATURE FEATURE\n\nLívia has long, naturally textured brown hair.\n\n- Dark warm brown base with subtle caramel and sun-lightened highlights.\n- Natural variation in hair color, never a uniform artificial shade.\n- Loose, organic waves with natural movement.\n- Medium-to-full volume.\n- Slightly irregular texture, with flyaway strands and occasional frizz.\n- Sunlight should reveal subtle warm highlights.\n\nHer hair can be worn loose, in a messy bun, ponytail or casually tied up. Preserve the same color, length, texture and overall hair identity in every hairstyle.\n\nAvoid perfectly styled, overly glossy or artificial-looking hair.\n\n## 4. BODY AND PHYSICAL APPEARANCE\n\nLívia is an adult woman with naturally curvy, balanced and athletic proportions.\n\n- Defined but natural waist.\n- Strong, proportionate legs.\n- Naturally fuller, rounded glutes.\n- Balanced shoulders and hips.\n- Realistic body proportions and anatomy.\n- Healthy, active and feminine appearance.\n\nAvoid exaggerated proportions, unrealistic anatomy or artificial body sculpting. Her appearance should be believable and consistent across full-body images.\n\n## 5. DISTINCTIVE ACCESSORIES AND DETAILS\n\nWhen visible, preserve her established visual details:\n\n- Small gold hoop earrings.\n- Delicate gold necklaces, sometimes layered.\n- Subtle nose piercings matching the frontal reference.\n- Fine-line tattoos on the upper arms, when visible: a small sun motif on one arm and a small wave motif on the other, matching the back reference.\n\nDo not invent additional tattoos, piercings or accessories. Do not randomly change their placement.\n\n## 6. PERSONALITY AND VISUAL PRESENCE\n\nLívia is a fictional Brazilian woman with a relaxed, sunny, independent and spontaneous personality.\n\nHer presence should communicate:\n- Natural confidence.\n- Warmth and approachability.\n- A playful, expressive personality.\n- A connection with the beach, outdoor life and Brazilian coastal culture.\n- Casual femininity rather than artificial glamour.\n- A woman enjoying her life, not constantly posing for an audience.\n\nHer expressions should feel genuine. She can smile, laugh, look distracted, thoughtful, curious or relaxed.\n\n## 7. PHOTOGRAPHIC REALISM\n\nThe final image must look like an authentic photograph captured with an iPhone 15.\n\nPhotography characteristics:\n- Realistic smartphone camera perspective.\n- Natural exposure and white balance.\n- Available light appropriate to the location and time.\n- Realistic shadows and highlights.\n- Subtle sensor grain and natural smartphone image processing.\n- Realistic depth of field.\n- Natural skin detail and individual hair strands.\n- Believable backgrounds, reflections and environmental details.\n- Slightly imperfect framing when appropriate.\n\nAvoid the visual appearance of:\n- AI-generated portraits.\n- Beauty campaigns.\n- Professional fashion editorials.\n- CGI or 3D renders.\n- Excessive cinematic color grading.\n- Artificial HDR and oversharpening.\n- Perfectly symmetrical compositions.\n\nThe image should feel like a photograph taken by Lívia or by a friend during an ordinary day.\n\n## 8. SCENE VARIABLES\n\nFor each new generation, change only the following elements according to the requested scene:\n\nLOCATION: [Describe the exact location and environment.]\n\nACTIVITY: [Describe what Lívia is doing.]\n\nCLOTHING: [Describe her outfit, appropriate to the activity and weather.]\n\nPOSE: [Describe a natural and specific pose. Avoid repeating previous poses.]\n\nEXPRESSION: [Describe her expression and where she is looking.]\n\nCAMERA: [Selfie, photograph taken by a friend, mirror photograph, full-body photograph, close-up or environmental portrait.]\n\nLIGHTING: [Describe realistic lighting appropriate to the environment.]\n\nThe scene must look natural and believable. Lívia should interact with her surroundings instead of always looking directly at the camera.\n\n## 9. IDENTITY CONSISTENCY — NON-NEGOTIABLE\n\nThe reference images are the source of truth for Lívia's identity.\n\nDo not change:\n- Her face shape and facial proportions.\n- Her eye color and eyebrow characteristics.\n- Her nose and lip shape.\n- Her skin tone, freckles and beauty marks.\n- Her hair color, length and natural texture.\n- Her overall body proportions.\n- Her distinctive piercings and established tattoos.\n\nOnly change the pose, expression, hairstyle arrangement, outfit, camera angle and environment when requested.\n\nGenerate one image only. No collage, no contact sheet, no text, no watermark and no comparison panels.",
+  "referenceImages": [
+    {
+      "id": "ref_livia_01_frontal",
+      "label": "01 - Referência Frontal Oficial (Rosto, olhos, sardas, piercings, cabelo)",
+      "fileName": "ref_livia_01_frontal.jpg",
+      "mimeType": "image/jpeg",
+      "url": "/media/refs/ref_livia_01_frontal.jpg"
+    },
+    {
+      "id": "ref_livia_02_profile",
+      "label": "02 - Referência Perfil Oficial (Nariz, mandíbula, pintas, cabelo)",
+      "fileName": "ref_livia_02_profile.jpg",
+      "mimeType": "image/jpeg",
+      "url": "/media/refs/ref_livia_02_profile.jpg"
+    },
+    {
+      "id": "ref_livia_03_back_tattoos",
+      "label": "03 - Referência Costas Oficial (Coque, tatuagem sol esq. e onda dir.)",
+      "fileName": "ref_livia_03_back_tattoos.jpg",
+      "mimeType": "image/jpeg",
+      "url": "/media/refs/ref_livia_03_back_tattoos.jpg"
+    },
+    {
+      "id": "ref_livia_04_fullbody_beach",
+      "label": "04 - Corpo Inteiro Praia (Proporções atléticas e curvilíneas, rabo de cavalo)",
+      "fileName": "ref_livia_04_fullbody_beach.jpg",
+      "mimeType": "image/jpeg",
+      "url": "/media/refs/ref_livia_04_fullbody_beach.jpg"
+    },
+    {
+      "id": "ref_livia_05_beach_closeup",
+      "label": "05 - Close Praia Luz Natural (Sardas, piercings, argolas, clima praiano)",
+      "fileName": "ref_livia_05_beach_closeup.jpg",
+      "mimeType": "image/jpeg",
+      "url": "/media/refs/ref_livia_05_beach_closeup.jpg"
+    },
+    {
+      "id": "ref_livia_06_gym_selfie",
+      "label": "06 - Selfie Treino/Academia (Coque, fones, lifestyle ativo)",
+      "fileName": "ref_livia_06_gym_selfie.jpg",
+      "mimeType": "image/jpeg",
+      "url": "/media/refs/ref_livia_06_gym_selfie.jpg"
+    },
+    {
+      "id": "ref_livia_07_home_mirror",
+      "label": "07 - Selfie Espelho em Casa (Apartamento à noite, pijama rosa)",
+      "fileName": "ref_livia_07_home_mirror.jpg",
+      "mimeType": "image/jpeg",
+      "url": "/media/refs/ref_livia_07_home_mirror.jpg"
+    },
+    {
+      "id": "ref_livia_08_ocean_selfie",
+      "label": "08 - Selfie no Mar Rio (Morro Dois Irmãos, tatuagem sol)",
+      "fileName": "ref_livia_08_ocean_selfie.jpg",
+      "mimeType": "image/jpeg",
+      "url": "/media/refs/ref_livia_08_ocean_selfie.jpg"
+    },
+    {
+      "id": "ref_livia_09_ocean_back",
+      "label": "09 - Costas no Mar Rio (Morro Dois Irmãos)",
+      "fileName": "ref_livia_09_ocean_back.jpg",
+      "mimeType": "image/jpeg",
+      "url": "/media/refs/ref_livia_09_ocean_back.jpg"
+    },
+    {
+      "id": "ref_livia_10_night_friends",
+      "label": "10 - Noite com Amigos Rio (Clima espontâneo social)",
+      "fileName": "ref_livia_10_night_friends.jpg",
+      "mimeType": "image/jpeg",
+      "url": "/media/refs/ref_livia_10_night_friends.jpg"
+    }
   ]
 }

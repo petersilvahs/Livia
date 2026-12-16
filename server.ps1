@@ -53,8 +53,9 @@ function Get-DefaultPersona {
         voiceStyle      = "Voz feminina jovem, natural, calorosa, ritmo dinamico de Reels, portugues do Brasil espontaneo."
         pillars         = @("Rotina & Lifestyle", "Looks & Estilo", "Bastidores & Dicas", "Tendencias & Opiniao")
         platforms       = @("Instagram Reels", "Instagram Feed", "TikTok", "YouTube Shorts")
-        avoidRules      = "Evitar texto borrado no fundo, maos deformadas, pele excessivamente lisa/artificial ou cenarios genericos."
-        referenceImages = @()
+        avoidRules           = "Evitar texto borrado no fundo, maos deformadas, pele excessivamente lisa/artificial ou cenarios genericos."
+        masterIdentityPrompt = ""
+        referenceImages      = @()
     }
 }
 
@@ -339,6 +340,9 @@ try {
 
                 $pillarsStr = (@($persona.pillars) -join ", ")
                 $platformsStr = (@($persona.platforms) -join ", ")
+                $masterBlock = if ($persona.masterIdentityPrompt -and -not [string]::IsNullOrWhiteSpace($persona.masterIdentityPrompt)) {
+                    "`nMASTER IDENTITY PROMPT (OBRIGATORIO RESPEITAR 100%):`n$($persona.masterIdentityPrompt)`n"
+                } else { "" }
 
                 $sysPrompt = @"
 Voce e um Diretor Criativo e Estrategista de Redes Sociais especialista em AI Influencers de altissima qualidade visual e engajamento organico (Instagram, TikTok e YouTube Shorts).
@@ -353,10 +357,10 @@ BIBLIA DA PERSONAGEM:
 - Pilares: $pillarsStr
 - Plataformas: $platformsStr
 - Regras do que evitar: $($persona.avoidRules)
-
+$masterBlock
 REGRAS DE QUALIDADE:
-1. O campo 'imagePrompt' DEVE ser escrito em INGLES fotografico detalhado, sempre referenciando manter exatamente o rosto, tracos e identidade da personagem das fotos de referencia (ex: "The exact woman from the reference photos..."), especificando roupa, cenario, pose, iluminacao natural, lente e composicao realista.
-2. O campo 'videoPrompt' DEVE ser escrito em INGLES cinematografico descrevendo movimento suave de camera, expressoes naturais, gestos e ambiente, partindo da imagem aprovada como primeiro frame. Se houver fala ('spokenScript'), instrua o modelo de video a sincronizar a fala natural em portugues do Brasil com expressoes autenticas.
+1. O campo 'imagePrompt' DEVE ser escrito em INGLES especificando claramente as variaveis de cena (LOCATION, ACTIVITY, CLOTHING, POSE, EXPRESSION, CAMERA, LIGHTING), respeitando o realismo fotografico e identidade definidos na Biblia/Master Identity Prompt, sem contradizer tracos fixos, tatuagens ou acessorios da personagem.
+2. O campo 'videoPrompt' DEVE ser escrito em INGLES cinematografico natural descrevendo movimento suave de camera, expressoes naturais, gestos e ambiente, partindo da imagem aprovada como primeiro frame. Se houver fala ('spokenScript'), instrua o modelo de video a sincronizar a fala natural em portugues do Brasil com expressoes autenticas.
 3. Legendas ('instagramCaption' e 'shortCaption') e 'spokenScript' devem ser em PORTUGUES DO BRASIL natural, envolvente, com gancho forte nos primeiros segundos e CTA.
 "@
 
@@ -544,13 +548,16 @@ Retorne um JSON valido seguindo exatamente o schema fornecido.
                     }
                 }
 
-                $identityPrefix = if ($refCount -gt 0) {
-                    "Use the exact person shown in the reference images above, preserving her exact face, facial features, hair, skin tone, and identity with 100% consistency. "
+                if ($persona.masterIdentityPrompt -and -not [string]::IsNullOrWhiteSpace($persona.masterIdentityPrompt)) {
+                    $fullPrompt = "$($persona.masterIdentityPrompt)`n`n---`nSCENE SPECIFICATION FOR THIS GENERATION:`n$promptText"
                 } else {
-                    "Subject appearance: $($persona.appearance). "
+                    $identityPrefix = if ($refCount -gt 0) {
+                        "Use the exact person shown in the reference images above, preserving her exact face, facial features, hair, skin tone, and identity with 100% consistency. "
+                    } else {
+                        "Subject appearance: $($persona.appearance). "
+                    }
+                    $fullPrompt = "$identityPrefix$promptText`nPhotography style: $($persona.visualStyle)`nAvoid: $($persona.avoidRules)"
                 }
-
-                $fullPrompt = "$identityPrefix$promptText`nPhotography style: $($persona.visualStyle)`nAvoid: $($persona.avoidRules)"
                 $inputParts += @{
                     type = "text"
                     text = $fullPrompt

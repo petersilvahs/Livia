@@ -4,9 +4,16 @@ Painel web local para centralizar a produção em escala de uma influenciadora d
 
 ## Como iniciar
 
-1. Dê um duplo clique em `start.bat` (ou execute `pwsh -File server.ps1`).
+### macOS / Linux
+1. Execute `./start.sh` (ou `python3 server.py`).
 2. O painel abrirá em `http://localhost:3847`.
-3. Clique em **Configurar API** no topo e cole sua `GEMINI_API_KEY` (obtida no [Google AI Studio](https://aistudio.google.com/apikey)).
+
+### Windows
+1. Dê um duplo clique em `start.bat` (ou execute `pwsh -File server.ps1`, ou `python3 server.py`).
+2. O painel abrirá em `http://localhost:3847`.
+
+### Primeira configuração
+- Clique em **Configurar Gemini API** no topo e cole sua `GEMINI_API_KEY` (obtida no [Google AI Studio](https://aistudio.google.com/apikey)).
 
 ## Fluxo Otimizado da Equipe
 

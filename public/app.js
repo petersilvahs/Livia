@@ -119,6 +119,7 @@ function renderPersona() {
   $("pVoiceStyle").value = p.voiceStyle || "";
   $("pPillars").value = Array.isArray(p.pillars) ? p.pillars.join(", ") : (p.pillars || "");
   $("pAvoid").value = p.avoidRules || "";
+  $("pMasterPrompt").value = p.masterIdentityPrompt || "";
 
   const refsGrid = $("refsGrid");
   if (refs.length === 0) {
@@ -314,6 +315,7 @@ $("savePersonaBtn").addEventListener("click", async () => {
         voiceStyle: $("pVoiceStyle").value.trim(),
         pillars,
         avoidRules: $("pAvoid").value.trim(),
+        masterIdentityPrompt: $("pMasterPrompt").value.trim(),
       }),
     });
     state.persona = res.persona;

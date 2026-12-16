@@ -8,3 +8,6 @@ media/refs/*
 !media/videos/.gitkeep
 !media/refs/.gitkeep
 .env
+.dev.vars
+node_modules/
+.wrangler/

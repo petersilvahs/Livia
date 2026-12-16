@@ -1,0 +1,41 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "livia-influencer-studio",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-16",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.1
+    }
+  },
+  // Crie o KV Namespace na sua conta Cloudflare e substitua o id abaixo:
+  // npx wrangler kv namespace create STUDIO_KV
+  "kv_namespaces": [
+    {
+      "binding": "STUDIO_KV",
+      "id": "25e92645657a4a898a7c4db88b3cd313"
+    }
+  ],
+  // Crie o bucket R2 na sua conta Cloudflare:
+  // npx wrangler r2 bucket create livia-studio-media
+  "r2_buckets": [
+    {
+      "binding": "STUDIO_MEDIA",
+      "bucket_name": "livia-studio-media"
+    }
+  ]
+  // Secrets (configure via dashboard Cloudflare ou `npx wrangler secret put`):
+  // - GEMINI_API_KEY      (chave do Google AI Studio)
+  // - DASHBOARD_PASSWORD  (opcional, recomendado: protege o painel com login)
+}
