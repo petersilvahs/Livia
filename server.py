@@ -523,7 +523,7 @@ REGRAS DE QUALIDADE:
                 post = items[target_idx]
                 model = body.get("model") or cfg.get("imageModel") or "gemini-nano-banana-2.1"
                 aspect_ratio = body.get("aspectRatio") or post.get("aspectRatio") or cfg.get("defaultAspect") or "4:5"
-                image_size = body.get("imageSize") or "1k"
+                image_size = str(body.get("imageSize") or "1K").upper()
                 prompt_text = body.get("prompt") or post.get("imagePrompt") or ""
 
                 input_parts = []

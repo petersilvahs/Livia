@@ -1,4 +1,4 @@
-param(
+﻿param(
     [int]$Port = 3847
 )
 
@@ -529,7 +529,7 @@ Retorne um JSON valido seguindo exatamente o schema fornecido.
                 $post = $items[$targetIdx]
                 $model       = if ($body.model) { $body.model } else { $cfg.imageModel }
                 $aspectRatio = if ($body.aspectRatio) { $body.aspectRatio } elseif ($post.aspectRatio) { $post.aspectRatio } else { $cfg.defaultAspect }
-                $imageSize   = if ($body.imageSize) { $body.imageSize } else { "1k" }
+                $imageSize   = (if ($body.imageSize) { $body.imageSize } else { "1K" }).ToUpperInvariant()
                 $promptText  = if ($body.prompt) { $body.prompt } else { $post.imagePrompt }
 
                 # Build multimodal input with up to 6 reference photos from Character Bible

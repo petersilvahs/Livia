@@ -492,7 +492,7 @@ Retorne um JSON valido seguindo exatamente o schema fornecido.`;
     const post = { ...items[targetIdx] };
     const model = body.model || cfg.imageModel || "gemini-nano-banana-2.1";
     const aspectRatio = body.aspectRatio || post.aspectRatio || cfg.defaultAspect || "4:5";
-    const imageSize = body.imageSize || "1k";
+    const imageSize = String(body.imageSize || "1K").toUpperCase();
     const promptText = body.prompt || post.imagePrompt || "";
 
     const inputParts = [];
