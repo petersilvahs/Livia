@@ -278,8 +278,9 @@ class StudioHandler(BaseHTTPRequestHandler):
 
             if path == "/api/test-connection":
                 api_key = get_effective_api_key()
+                cfg = read_json_file(CONFIG_PATH, get_default_config())
                 res = invoke_gemini_interaction(
-                    {"model": "gemini-4-hydrogen", "input": "Responda apenas: OK", "store": False},
+                    {"model": cfg.get("textModel") or "gemini-3.5-flash-lite", "input": "Responda apenas: OK", "store": False},
                     api_key,
                 )
                 texts = extract_model_content(res, "text")
@@ -461,6 +462,102 @@ REGRAS DE QUALIDADE:
                 posts_db["items"] = created + items
                 write_json_file(POSTS_PATH, posts_db)
                 self.send_json(200, {"ok": True, "created": created, "posts": posts_db["items"]})
+                return
+
+            if path == "/api/posts/import-batch":
+                body = self.read_json_body()
+                raw_list = body if isinstance(body, list) else (body.get("posts") if isinstance(body, dict) else [])
+                if not isinstance(raw_list, list) or not raw_list:
+                    self.send_json(400, {"error": 'Nenhuma pauta encontrada no JSON. Envie um array ou { "posts": [...] }.'})
+                    return
+
+                posts_db = read_json_file(POSTS_PATH, {"items": []})
+                items = list(posts_db.get("items") or [])
+                created = []
+                for p in raw_list:
+                    if not isinstance(p, dict):
+                        continue
+                    created.append({
+                        "id": f"post_{int(time.time() * 1000)}_{random.randint(1000, 9999)}",
+                        "createdAt": now_iso(),
+                        "status": "pauta",
+                        "title": p.get("title") or "Nova Pauta Importada",
+                        "format": p.get("format") or "Reels com Fala",
+                        "pillar": p.get("pillar") or "Lifestyle",
+                        "hook": p.get("hook") or "",
+                        "aspectRatio": p.get("aspectRatio") or "9:16",
+                        "imagePrompt": p.get("imagePrompt") or "",
+                        "videoPrompt": p.get("videoPrompt") or "",
+                        "spokenScript": p.get("spokenScript") or "",
+                        "instagramCaption": p.get("instagramCaption") or "",
+                        "shortCaption": p.get("shortCaption") or "",
+                        "hashtags": p.get("hashtags") or "",
+                        "images": [],
+                        "approvedImageId": "",
+                        "videos": [],
+                    })
+
+                posts_db["items"] = created + items
+                write_json_file(POSTS_PATH, posts_db)
+                self.send_json(200, {"ok": True, "created": created, "posts": posts_db["items"]})
+                return
+
+            m_up = re.match(r"^/api/posts/([^/]+)/upload-media$", path)
+            if m_up:
+                post_id = m_up.group(1)
+                body = self.read_json_body()
+                kind = "video" if body.get("kind") == "video" else "image"
+                b64 = body.get("data") or ""
+                mime = body.get("mimeType") or ("video/mp4" if kind == "video" else "image/jpeg")
+                if not str(b64).strip():
+                    self.send_json(400, {"error": "Arquivo vazio"})
+                    return
+
+                m_data = re.match(r"^data:([^;]+);base64,(.+)$", str(b64), flags=re.DOTALL)
+                if m_data:
+                    mime, b64 = m_data.group(1), m_data.group(2)
+
+                posts_db = read_json_file(POSTS_PATH, {"items": []})
+                items = list(posts_db.get("items") or [])
+                target_idx = next((i for i, it in enumerate(items) if it.get("id") == post_id), -1)
+                if target_idx < 0:
+                    self.send_json(404, {"error": "Post nao encontrado"})
+                    return
+
+                post = items[target_idx]
+                ext = ".mp4" if kind == "video" else get_mime_extension(mime)
+                prefix = "vid" if kind == "video" else "img"
+                folder = "videos" if kind == "video" else "images"
+                target_dir = VIDEOS_DIR if kind == "video" else IMAGES_DIR
+                media_id = f"{prefix}_{int(time.time() * 1000)}_{random.randint(100, 999)}"
+                file_name = f"{media_id}{ext}"
+                (target_dir / file_name).write_bytes(base64.b64decode(b64))
+
+                new_media = {
+                    "id": media_id,
+                    "fileName": file_name,
+                    "mimeType": mime,
+                    "url": f"/media/{folder}/{file_name}",
+                    "model": "upload-manual",
+                    "aspectRatio": post.get("aspectRatio") or ("9:16" if kind == "video" else "4:5"),
+                    "createdAt": now_iso(),
+                }
+                if kind == "video":
+                    new_media["duration"] = "manual"
+                    new_media["resolution"] = "upload"
+                    post["videos"] = list(post.get("videos") or []) + [new_media]
+                    post["status"] = "video"
+                else:
+                    post["images"] = list(post.get("images") or []) + [new_media]
+                    if not post.get("approvedImageId"):
+                        post["approvedImageId"] = media_id
+                    if post.get("status") == "pauta":
+                        post["status"] = "imagem"
+
+                items[target_idx] = post
+                posts_db["items"] = items
+                write_json_file(POSTS_PATH, posts_db)
+                self.send_json(200, {"ok": True, "media": new_media, "post": post})
                 return
 
             if path == "/api/posts":

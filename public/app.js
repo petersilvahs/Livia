@@ -84,6 +84,9 @@ function renderApiStatus() {
     text.textContent = "API não configurada";
   }
   $("cfgApiKey").value = state.config.apiKey || "";
+  if (state.config.textModel) {
+    $("cfgTextModel").value = state.config.textModel;
+  }
   if (state.config.imageModel) {
     $("cfgImageModel").value = state.config.imageModel;
     $("imgModelSelect").value = state.config.imageModel;
@@ -254,6 +257,7 @@ $("saveSettingsBtn").addEventListener("click", async () => {
       method: "POST",
       body: JSON.stringify({
         apiKey: $("cfgApiKey").value.trim(),
+        textModel: $("cfgTextModel").value,
         imageModel: $("cfgImageModel").value,
         videoModel: $("cfgVideoModel").value,
       }),
@@ -411,7 +415,81 @@ $("generateBatchBtn").addEventListener("click", async () => {
     showToast(err.message, "error");
   } finally {
     btn.disabled = false;
-    btn.textContent = "⚡ Gerar Lote de Pautas";
+    btn.textContent = "⚡ Gerar Lote via API";
+  }
+});
+
+$("copyBatchPromptBtn").addEventListener("click", async () => {
+  const p = state.persona || {};
+  const count = Number($("batchCount").value) || 5;
+  const campaign = $("batchCampaign").value.trim() || "Rotina semanal variada com foco em crescimento orgânico";
+  const includeTalk = $("batchSpeaking").checked;
+  const formats = Array.from(document.querySelectorAll(".batchFormat:checked")).map((c) => c.value);
+  const formatsText = formats.length ? formats.join(", ") : "Reels com Fala, Reels Lifestyle, Foto Feed 4:5";
+
+  const prompt = `Você é Diretor Criativo e Estrategista de Redes Sociais para a influenciadora de IA abaixo.
+
+PERSONAGEM: ${p.name || "Lívia"} (${p.handle || "@livia"})
+NICHO: ${p.niche || ""}
+BIO: ${p.bio || ""}
+PILARES: ${(p.pillars || []).join(", ")}
+VOZ: ${p.voiceStyle || ""}
+REGRAS DO QUE EVITAR: ${p.avoidRules || ""}
+
+${p.masterIdentityPrompt ? `MASTER IDENTITY PROMPT (RESPEITE 100%):\n${p.masterIdentityPrompt}\n` : ""}
+TAREFA:
+Gere exatamente ${count} pautas para a campanha/tema: "${campaign}".
+Formatos desejados: ${formatsText}.
+Incluir falas curtas em PT-BR (6s-12s): ${includeTalk ? "SIM" : "Opcional"}.
+
+RETORNE APENAS UM JSON VÁLIDO (sem texto fora do JSON) neste formato exato:
+{
+  "posts": [
+    {
+      "title": "Título curto da pauta",
+      "format": "Reels com Fala | Reels Lifestyle | Foto Feed 4:5 | Carrossel | Stories",
+      "pillar": "Pilar de conteúdo",
+      "hook": "Gancho dos primeiros 2 segundos",
+      "aspectRatio": "4:5 ou 9:16",
+      "imagePrompt": "Em INGLÊS usando Scene Variables: LOCATION, ACTIVITY, CLOTHING, POSE, EXPRESSION, CAMERA, LIGHTING (estilo foto autêntica iPhone 15)",
+      "videoPrompt": "Em INGLÊS descrevendo movimento natural de câmera e expressão",
+      "spokenScript": "Fala natural em PT-BR (ou vazio)",
+      "instagramCaption": "Legenda completa em PT-BR com CTA",
+      "shortCaption": "Legenda curta para TikTok/Shorts",
+      "hashtags": "#hashtag1 #hashtag2 #hashtag3 #hashtag4 #hashtag5"
+    }
+  ]
+}`;
+
+  await navigator.clipboard.writeText(prompt);
+  showToast("Prompt do lote copiado! Cole no seu Gemini Chat e depois importe o JSON abaixo.", "success");
+});
+
+$("importBatchBtn").addEventListener("click", async () => {
+  const raw = $("importBatchJson").value.trim();
+  if (!raw) {
+    showToast("Cole o JSON gerado pelo Gemini antes de importar.", "error");
+    return;
+  }
+  const btn = $("importBatchBtn");
+  btn.disabled = true;
+  try {
+    // Strip markdown ```json ... ``` fences if present
+    const cleaned = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+    const parsed = JSON.parse(cleaned);
+    const res = await api("/api/posts/import-batch", {
+      method: "POST",
+      body: JSON.stringify(parsed),
+    });
+    state.posts = res.posts || [];
+    $("importBatchJson").value = "";
+    renderStatsAndPosts();
+    switchTab("pipeline");
+    showToast(`${res.created?.length || 0} pautas importadas com sucesso!`, "success");
+  } catch (err) {
+    showToast(`Erro ao importar JSON: ${err.message}`, "error");
+  } finally {
+    btn.disabled = false;
   }
 });
 
@@ -636,7 +714,56 @@ $("generateVideoBtn").addEventListener("click", async () => {
   }
 });
 
-/* ==================== CLIPBOARD & CHECKLIST ==================== */
+/* ==================== CLIPBOARD & MANUAL UPLOAD & CHECKLIST ==================== */
+
+$("copyFullImagePromptBtn").addEventListener("click", async () => {
+  const master = (state.persona?.masterIdentityPrompt || "").trim();
+  const scene = $("mImagePrompt").value.trim();
+  const full = master
+    ? `${master}\n\n---\nSCENE SPECIFICATION FOR THIS GENERATION:\n${scene}`
+    : scene;
+  await navigator.clipboard.writeText(full);
+  showToast("Prompt completo (Master Identity + Cena) copiado! Cole no Gemini junto com as fotos de referência.", "success");
+});
+
+async function uploadPostMediaFiles(fileList, kind) {
+  if (!state.activePostId) return;
+  for (const file of Array.from(fileList)) {
+    const dataUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+    try {
+      const res = await api(`/api/posts/${encodeURIComponent(state.activePostId)}/upload-media`, {
+        method: "POST",
+        body: JSON.stringify({
+          kind,
+          mimeType: file.type,
+          fileName: file.name,
+          data: dataUrl,
+        }),
+      });
+      const idx = state.posts.findIndex((p) => p.id === state.activePostId);
+      if (idx >= 0) state.posts[idx] = res.post;
+      renderAll();
+      showToast(`${kind === "video" ? "Vídeo" : "Foto"} "${file.name}" anexado ao post!`, "success");
+    } catch (err) {
+      showToast(`Erro ao subir ${file.name}: ${err.message}`, "error");
+    }
+  }
+}
+
+$("uploadPostImgInput").addEventListener("change", (e) => {
+  if (e.target.files?.length) uploadPostMediaFiles(e.target.files, "image");
+  e.target.value = "";
+});
+
+$("uploadPostVidInput").addEventListener("change", (e) => {
+  if (e.target.files?.length) uploadPostMediaFiles(e.target.files, "video");
+  e.target.value = "";
+});
 
 $("copyIgBtn").addEventListener("click", async () => {
   const txt = `${$("mIgCaption").value.trim()}\n\n${$("mHashtags").value.trim()}`.trim();

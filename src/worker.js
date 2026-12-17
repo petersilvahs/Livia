@@ -216,9 +216,12 @@ async function handleApi(request, url, env) {
   }
 
   if (method === "POST" && path === "/api/test-connection") {
-    const apiKey = await getEffectiveApiKey(env);
+    const [apiKey, cfg] = await Promise.all([
+      getEffectiveApiKey(env),
+      readKvJson(env, KV_KEYS.config, getDefaultConfig),
+    ]);
     const res = await invokeGeminiInteraction(
-      { model: "gemini-4-hydrogen", input: "Responda apenas: OK", store: false },
+      { model: cfg.textModel || "gemini-3.5-flash-lite", input: "Responda apenas: OK", store: false },
       apiKey
     );
     const texts = extractModelContent(res, "text");
@@ -425,6 +428,101 @@ Retorne um JSON valido seguindo exatamente o schema fornecido.`;
     postsDb.items = [...created, ...existing];
     await writeKvJson(env, KV_KEYS.posts, postsDb);
     return jsonResponse({ ok: true, created, posts: postsDb.items });
+  }
+
+  if (method === "POST" && path === "/api/posts/import-batch") {
+    const body = await readJsonBody(request);
+    const rawList = Array.isArray(body) ? body : (Array.isArray(body.posts) ? body.posts : []);
+    if (rawList.length === 0) {
+      return jsonResponse({ error: "Nenhuma pauta encontrada no JSON. Envie um array ou { \"posts\": [...] }." }, 400);
+    }
+
+    const postsDb = await readKvJson(env, KV_KEYS.posts, () => ({ items: [] }));
+    const existing = Array.isArray(postsDb.items) ? postsDb.items : [];
+    const created = rawList.map((p) => ({
+      id: `post_${Date.now()}_${crypto.randomUUID().slice(0, 8)}`,
+      createdAt: new Date().toISOString(),
+      status: "pauta",
+      title: p.title || "Nova Pauta Importada",
+      format: p.format || "Reels com Fala",
+      pillar: p.pillar || "Lifestyle",
+      hook: p.hook || "",
+      aspectRatio: p.aspectRatio || "9:16",
+      imagePrompt: p.imagePrompt || "",
+      videoPrompt: p.videoPrompt || "",
+      spokenScript: p.spokenScript || "",
+      instagramCaption: p.instagramCaption || "",
+      shortCaption: p.shortCaption || "",
+      hashtags: p.hashtags || "",
+      images: [],
+      approvedImageId: "",
+      videos: [],
+    }));
+
+    postsDb.items = [...created, ...existing];
+    await writeKvJson(env, KV_KEYS.posts, postsDb);
+    return jsonResponse({ ok: true, created, posts: postsDb.items });
+  }
+
+  const uploadMediaMatch = path.match(/^\/api\/posts\/([^/]+)\/upload-media$/);
+  if (method === "POST" && uploadMediaMatch) {
+    const postId = decodeURIComponent(uploadMediaMatch[1]);
+    const body = await readJsonBody(request);
+    const kind = body.kind === "video" ? "video" : "image";
+    let b64 = body.data || "";
+    let mime = body.mimeType || (kind === "video" ? "video/mp4" : "image/jpeg");
+
+    if (!String(b64).trim()) {
+      return jsonResponse({ error: "Arquivo vazio" }, 400);
+    }
+
+    const dataUrlMatch = String(b64).match(/^data:([^;]+);base64,(.+)$/s);
+    if (dataUrlMatch) {
+      mime = dataUrlMatch[1];
+      b64 = dataUrlMatch[2];
+    }
+
+    const postsDb = await readKvJson(env, KV_KEYS.posts, () => ({ items: [] }));
+    const items = Array.isArray(postsDb.items) ? [...postsDb.items] : [];
+    const targetIdx = items.findIndex((it) => it.id === postId);
+    if (targetIdx < 0) return jsonResponse({ error: "Post nao encontrado" }, 404);
+
+    const post = { ...items[targetIdx] };
+    const ext = kind === "video" ? ".mp4" : getMimeExtension(mime);
+    const prefix = kind === "video" ? "vid" : "img";
+    const folder = kind === "video" ? "videos" : "images";
+    const mediaId = `${prefix}_${Date.now()}_${crypto.randomUUID().slice(0, 8)}`;
+    const fileName = `${mediaId}${ext}`;
+    const bytes = Buffer.from(b64, "base64");
+
+    await env.STUDIO_KV.put(`media:${folder}/${fileName}`, bytes, {
+      metadata: { contentType: mime },
+    });
+
+    const newMedia = {
+      id: mediaId,
+      fileName,
+      mimeType: mime,
+      url: `/media/${folder}/${fileName}`,
+      model: "upload-manual",
+      aspectRatio: post.aspectRatio || (kind === "video" ? "9:16" : "4:5"),
+      ...(kind === "video" ? { duration: "manual", resolution: "upload" } : {}),
+      createdAt: new Date().toISOString(),
+    };
+
+    if (kind === "video") {
+      post.videos = [...(post.videos || []), newMedia];
+      post.status = "video";
+    } else {
+      post.images = [...(post.images || []), newMedia];
+      if (!post.approvedImageId) post.approvedImageId = mediaId;
+      if (post.status === "pauta") post.status = "imagem";
+    }
+
+    items[targetIdx] = post;
+    postsDb.items = items;
+    await writeKvJson(env, KV_KEYS.posts, postsDb);
+    return jsonResponse({ ok: true, media: newMedia, post });
   }
 
   if (method === "POST" && path === "/api/posts") {

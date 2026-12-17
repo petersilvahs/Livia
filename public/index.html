@@ -153,8 +153,23 @@
           </div>
 
           <div class="form-actions">
-            <div class="hint">Usa <code>gemini-4-hydrogen</code> com a Bíblia da Personagem injetada automaticamente.</div>
-            <button class="btn btn-primary btn-lg" id="generateBatchBtn">⚡ Gerar Lote de Pautas</button>
+            <div class="hint">Usa a Bíblia + Master Identity Prompt da personagem automaticamente.</div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button class="btn btn-secondary" id="copyBatchPromptBtn">📋 Copiar Prompt p/ Gemini Chat (Grátis)</button>
+              <button class="btn btn-primary btn-lg" id="generateBatchBtn">⚡ Gerar Lote via API</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card form-card" style="margin-top:16px;">
+          <h3>📥 Importar Pautas do Gemini Chat (Modo Grátis / Tokens Normais)</h3>
+          <p class="muted small" style="margin-bottom:12px;">Clique em <strong>📋 Copiar Prompt p/ Gemini Chat</strong> acima, cole no seu chat normal do Gemini, copie o JSON gerado e cole abaixo:</p>
+          <div class="field">
+            <textarea id="importBatchJson" rows="5" placeholder='Cole aqui o JSON retornado pelo Gemini (ex: { "posts": [ ... ] } ou [ ... ])'></textarea>
+          </div>
+          <div class="form-actions" style="margin-top:12px;">
+            <span class="hint">Aceita JSON puro ou dentro de bloco <code>```json</code>.</span>
+            <button class="btn btn-primary" id="importBatchBtn">📥 Importar Pautas no Painel</button>
           </div>
         </div>
       </section>
@@ -336,7 +351,10 @@
           </div>
 
           <div class="field">
-            <label for="mImagePrompt">Prompt da Imagem (EN — enviado com as fotos de referência)</label>
+            <div class="label-row">
+              <label for="mImagePrompt">Prompt da Imagem (EN — cena)</label>
+              <button class="btn-link" id="copyFullImagePromptBtn">📋 Copiar Prompt Completo (Master + Cena)</button>
+            </div>
             <textarea id="mImagePrompt" rows="4"></textarea>
           </div>
 
@@ -395,6 +413,10 @@
                 <option value="4K">4K</option>
               </select>
               <button class="btn btn-primary" id="generateImageBtn">🎨 Gerar Imagem</button>
+              <label class="btn btn-secondary" style="cursor:pointer;">
+                ⬆ Subir Foto
+                <input type="file" id="uploadPostImgInput" accept="image/*" multiple hidden />
+              </label>
             </div>
 
             <div class="media-gallery" id="modalImagesGallery">
@@ -424,6 +446,10 @@
                 <option value="1080p">1080p</option>
               </select>
               <button class="btn btn-accent" id="generateVideoBtn">🎥 Gerar Vídeo</button>
+              <label class="btn btn-secondary" style="cursor:pointer;">
+                ⬆ Subir Vídeo
+                <input type="file" id="uploadPostVidInput" accept="video/*" hidden />
+              </label>
             </div>
 
             <div class="videos-list" id="modalVideosList">
@@ -447,6 +473,15 @@
           <label for="cfgApiKey">GEMINI_API_KEY (Google AI Studio)</label>
           <input type="password" id="cfgApiKey" placeholder="Cole sua chave AIza..." />
           <div class="hint">Salva apenas localmente em <code>data/config.json</code>. Obtenha em <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a>.</div>
+        </div>
+
+        <div class="field">
+          <label for="cfgTextModel">Modelo de Texto Padrão (Fábrica de Pautas)</label>
+          <select id="cfgTextModel">
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Mais leve / Econômico)</option>
+            <option value="gemini-3.5-flash">gemini-3.5-flash (Equilibrado)</option>
+            <option value="gemini-4-hydrogen">gemini-4-hydrogen (Mais avançado)</option>
+          </select>
         </div>
 
         <div class="field">

@@ -252,8 +252,9 @@ try {
 
             if ($method -eq "POST" -and $path -eq "/api/test-connection") {
                 $apiKey = Get-EffectiveApiKey
+                $cfg    = Read-JsonFile $ConfigPath (Get-DefaultConfig)
                 $res = Invoke-GeminiInteraction -ApiKey $apiKey -Body @{
-                    model = "gemini-4-hydrogen"
+                    model = if ($cfg.textModel) { $cfg.textModel } else { "gemini-3.5-flash-lite" }
                     input = "Responda apenas: OK"
                     store = $false
                 }
@@ -445,6 +446,102 @@ Retorne um JSON valido seguindo exatamente o schema fornecido.
                 $postsDb.items = @($created) + @($items)
                 Write-JsonFile $PostsPath $postsDb
                 Send-JsonResponse $response 200 @{ ok = $true; created = $created; posts = $postsDb.items }
+                continue
+            }
+
+            if ($method -eq "POST" -and $path -eq "/api/posts/import-batch") {
+                $body = Read-RequestBodyJson $request
+                $rawList = if ($body -is [System.Collections.IList]) { @($body) } elseif ($body.posts) { @($body.posts) } else { @() }
+                if ($rawList.Count -eq 0) {
+                    Send-JsonResponse $response 400 @{ error = "Nenhuma pauta encontrada no JSON." }
+                    continue
+                }
+                $postsDb = Read-JsonFile $PostsPath @{ items = @() }
+                $items = @($postsDb.items)
+                $created = @()
+                foreach ($p in $rawList) {
+                    $created += @{
+                        id               = "post_" + [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() + "_" + (Get-Random -Minimum 1000 -Maximum 9999)
+                        createdAt        = (Get-Date).ToString("o")
+                        status           = "pauta"
+                        title            = if ($p.title) { $p.title } else { "Nova Pauta Importada" }
+                        format           = if ($p.format) { $p.format } else { "Reels com Fala" }
+                        pillar           = if ($p.pillar) { $p.pillar } else { "Lifestyle" }
+                        hook             = if ($p.hook) { $p.hook } else { "" }
+                        aspectRatio      = if ($p.aspectRatio) { $p.aspectRatio } else { "9:16" }
+                        imagePrompt      = if ($p.imagePrompt) { $p.imagePrompt } else { "" }
+                        videoPrompt      = if ($p.videoPrompt) { $p.videoPrompt } else { "" }
+                        spokenScript     = if ($p.spokenScript) { $p.spokenScript } else { "" }
+                        instagramCaption = if ($p.instagramCaption) { $p.instagramCaption } else { "" }
+                        shortCaption     = if ($p.shortCaption) { $p.shortCaption } else { "" }
+                        hashtags         = if ($p.hashtags) { $p.hashtags } else { "" }
+                        images           = @()
+                        approvedImageId  = ""
+                        videos           = @()
+                    }
+                }
+                $postsDb.items = @($created) + @($items)
+                Write-JsonFile $PostsPath $postsDb
+                Send-JsonResponse $response 200 @{ ok = $true; created = $created; posts = $postsDb.items }
+                continue
+            }
+
+            if ($method -eq "POST" -and $path -match "^/api/posts/([^/]+)/upload-media$") {
+                $postId = $Matches[1]
+                $body = Read-RequestBodyJson $request
+                $kind = if ($body.kind -eq "video") { "video" } else { "image" }
+                $b64 = $body.data
+                $mime = if ($body.mimeType) { $body.mimeType } elseif ($kind -eq "video") { "video/mp4" } else { "image/jpeg" }
+                if ([string]::IsNullOrWhiteSpace($b64)) {
+                    Send-JsonResponse $response 400 @{ error = "Arquivo vazio" }
+                    continue
+                }
+                if ($b64 -match "^data:([^;]+);base64,(.+)$") {
+                    $mime = $Matches[1]
+                    $b64 = $Matches[2]
+                }
+                $postsDb = Read-JsonFile $PostsPath @{ items = @() }
+                $items = @($postsDb.items)
+                $targetIdx = -1
+                for ($i = 0; $i -lt $items.Count; $i++) {
+                    if ($items[$i].id -eq $postId) { $targetIdx = $i; break }
+                }
+                if ($targetIdx -lt 0) {
+                    Send-JsonResponse $response 404 @{ error = "Post nao encontrado" }
+                    continue
+                }
+                $post = $items[$targetIdx]
+                $ext = if ($kind -eq "video") { ".mp4" } else { Get-MimeExtension $mime }
+                $prefix = if ($kind -eq "video") { "vid" } else { "img" }
+                $folder = if ($kind -eq "video") { "videos" } else { "images" }
+                $targetDir = if ($kind -eq "video") { $VideosDir } else { $ImagesDir }
+                $mediaId = $prefix + "_" + [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() + "_" + (Get-Random -Minimum 100 -Maximum 999)
+                $fileName = "$mediaId$ext"
+                [System.IO.File]::WriteAllBytes((Join-Path $targetDir $fileName), [Convert]::FromBase64String($b64))
+
+                $newMedia = @{
+                    id          = $mediaId
+                    fileName    = $fileName
+                    mimeType    = $mime
+                    url         = "/media/$folder/$fileName"
+                    model       = "upload-manual"
+                    aspectRatio = if ($post.aspectRatio) { $post.aspectRatio } elseif ($kind -eq "video") { "9:16" } else { "4:5" }
+                    createdAt   = (Get-Date).ToString("o")
+                }
+                if ($kind -eq "video") {
+                    $newMedia.duration = "manual"
+                    $newMedia.resolution = "upload"
+                    $post.videos = @($post.videos) + @($newMedia)
+                    $post.status = "video"
+                } else {
+                    $post.images = @($post.images) + @($newMedia)
+                    if (-not $post.approvedImageId) { $post.approvedImageId = $mediaId }
+                    if ($post.status -eq "pauta") { $post.status = "imagem" }
+                }
+                $items[$targetIdx] = $post
+                $postsDb.items = $items
+                Write-JsonFile $PostsPath $postsDb
+                Send-JsonResponse $response 200 @{ ok = $true; media = $newMedia; post = $post }
                 continue
             }
 
